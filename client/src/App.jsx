@@ -1,7 +1,72 @@
-import { useState } from 'react'
 import './App.css'
+import Player from './components/Player';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { gameSchema } from './validations/gameSchema';
+import { useState } from 'react';
 
 function App() {
+ const [gameID, setGameID] = useState(null);
+ const [player1ID, setPlayer1ID] = useState(null);
+ const [player2ID, setPlayer2ID] = useState(null);
+
+   const {
+     register,
+     handleSubmit,
+     formState: { errors },
+     getValues,
+   } = useForm({
+     resolver: zodResolver(gameSchema),
+     defaultValues: {
+       players: [
+         { name: "Player 1", score: 100, isAI: false },
+         { name: "Player 2", score: 100, isAI: false },
+       ],
+       timer: 30,
+     },
+   });
+
+  const handleCreateNewGame = async () => {
+    console.log("errors", errors);
+    const data = getValues(); // Get form data manually
+    if (data.players[0].name === data.players[1].name) {
+      alert("Player names must be different!");
+      return;
+    }
+
+    // Your API call here
+    try {
+      const response = await fetch("http://localhost:5000/api/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+      if(result.success){
+         setGameID(result.data._id);
+
+         // Access playerIDs from result.data
+         setPlayer1ID(result.data.playerIDs?.[0]?._id);
+         setPlayer2ID(result.data.playerIDs?.[1]?._id);
+
+         console.log("Game created:", result);
+         console.log("Player 1 ID:", result.data.playerIDs?.[0]?._id);
+         console.log("Player 2 ID:", result.data.playerIDs?.[1]?._id);
+      }
+      console.log("Game created:", result);
+      console.log('palyer1', player1ID);
+      console.log('palyer2', player2ID);
+      
+    } catch (error) {
+      console.error("Error creating game:", error);
+    }
+
+    console.log("submit new game", data);
+    console.log("Player names:", data.players[0].name, data.players[1].name);
+  }
 
   return (
     <>
@@ -9,102 +74,14 @@ function App() {
         <header>
           <h1>Shiritori Game </h1>
           <p>Let's play shiritori! Enter a word to start the game.</p>
-          <button>New Game</button>
+          <button onClick={handleCreateNewGame}>New Game</button>
         </header>
         <main>
           <div className="game_container">
-            <div className="player1 ">
-              <div className="profile">
-                <img src="vite.svg" alt="" />
-                <h2>Player 1</h2>
-              </div>
-              <div className="game_area">
-                <div className="game_info">
-                  <p>Last word: </p>
-                  <p>Time left: </p>
-                  <p>Score:</p>
-                </div>
-                <div className="input_area">
-                  <input type="text" placeholder="Enter your word" />
-                  <button>Submit</button>
-                </div>
-                <h3>Word History</h3>
-                <div className="history">
-                  <ul>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-            <div className="player1">
-              <div className="profile">
-                <img src="vite.svg" alt="" />
-                <h2>Player 1</h2>
-              </div>
-              <div className="game_area active">
-                <div className="game_info">
-                  <p>Last word: </p>
-                  <p>Time left: </p>
-                  <p>Score:</p>
-                </div>
-                <div className="input_area">
-                  <input type="text" placeholder="Enter your word" />
-                  <button>Submit</button>
-                </div>
-                <h3>Word History</h3>
-                <div className="history">
-                  <ul>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                    <li>
-                      <p>pass</p>
-                      <p>Example1</p>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+            <form onSubmit={handleSubmit(handleCreateNewGame)}>
+              <Player index={0} register={register} errors={errors} />
+              <Player index={1} register={register} errors={errors} />
+            </form>
           </div>
         </main>
       </div>

@@ -54,7 +54,7 @@ button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
-.game_container{
+.game_container form{
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -70,14 +70,17 @@ button:focus-visible {
   justify-content: center;
   /* gap: 10px; */
 }
+.error{
+  color: #a30909;
+}
 
 .profile{
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: auto 10px;
+  gap: 10px;
+  padding: 10px 10px;
 }
 
 .profile img{
