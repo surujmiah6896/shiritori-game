@@ -10,6 +10,18 @@ function App() {
  const [player1ID, setPlayer1ID] = useState(null);
  const [player2ID, setPlayer2ID] = useState(null);
 
+ const player1 = {
+  gameID,
+  playerID: player1ID,
+  isCurrentPlayer: true
+ }
+
+ const player2 = {
+   gameID,
+   playerID: player2ID,
+   isCurrentPlayer: false,
+ };
+
    const {
      register,
      handleSubmit,
@@ -56,9 +68,6 @@ function App() {
          console.log("Player 1 ID:", result.data.playerIDs?.[0]?._id);
          console.log("Player 2 ID:", result.data.playerIDs?.[1]?._id);
       }
-      console.log("Game created:", result);
-      console.log('palyer1', player1ID);
-      console.log('palyer2', player2ID);
       
     } catch (error) {
       console.error("Error creating game:", error);
@@ -79,8 +88,13 @@ function App() {
         <main>
           <div className="game_container">
             <form onSubmit={handleSubmit(handleCreateNewGame)}>
-              <Player index={0} register={register} errors={errors} />
-              <Player index={1} register={register} errors={errors} />
+              <Player
+                player={player1}
+                index={0}
+                register={register}
+                errors={errors}
+              />
+              <Player player={player2} index={1} register={register} errors={errors} />
             </form>
           </div>
         </main>

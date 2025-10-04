@@ -1,4 +1,38 @@
-const Player = ({ index, register, errors }) => {
+import { useEffect } from "react";
+
+const Player = ({player, index, register, errors }) => {
+    const handleSubmitWord = async ()=>{
+        console.log("player", player);
+        const formData = {
+            ...player,
+            word: "hello"
+        }
+
+        console.log(' form data', formData);
+        
+    }
+
+    
+
+    useEffect(() => {
+      const allHistories = async () => {
+        const data = {
+          gameID: player.gameID,
+          playerID: player.playerID,
+        };
+        const res = await fetch("http://localhost:5000/api/games/histories", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        });
+
+        console.log(" get all history", res);
+      };
+      allHistories();
+    }, [player]);
+
   return (
     <>
       <div className="player1 ">
@@ -28,7 +62,7 @@ const Player = ({ index, register, errors }) => {
           </div>
           <div className="input_area">
             <input type="text" placeholder="Enter your word" />
-            <button>Submit</button>
+            <button type="button" onClick={handleSubmitWord}>Submit</button>
           </div>
           <h3>Word History</h3>
           <div className="history">
